@@ -24,7 +24,7 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>" CACHE STR
 
 project(
 	STBHavokCollisionFix
-	VERSION 1.1.0
+	VERSION 1.2.0
 	LANGUAGES CXX
 )
 
@@ -63,6 +63,8 @@ set(SOURCES
 	src/MoppLoadFix.cpp
 	src/CompressedMeshFix.h
 	src/CompressedMeshFix.cpp
+	src/NullCollidableFix.h
+	src/NullCollidableFix.cpp
 	src/SolverBufferFix.h
 	src/SolverBufferFix.cpp
 	src/IslandUnlockFix.h

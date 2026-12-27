@@ -10,6 +10,8 @@ void Settings::Load()
 	hitSort = read("HitSort", true);
 	moppAtLoad = read("MoppAtLoad", true);
 	compressedMeshKeys = read("CompressedMeshKeys", true);
+	nullCollidable = read("NullCollidable", true);
+	testNullCollidable = nullCollidable && GetPrivateProfileIntA("Diagnostics", "TestNullCollidable", 0, file.c_str()) != 0;
 	solverBuffer = read("SolverBuffer", true);
 	islandUnlock = read("IslandUnlock", true);
 	listenerRemove = read("ListenerRemove", true);
@@ -18,7 +20,7 @@ void Settings::Load()
 	batchCheck = read("BatchCheck", true);
 	footIkReserve = read("FootIkReserve", true);
 	logger::info("settings ({}): HitSort={} MoppAtLoad={} CompressedMeshKeys={} SolverBuffer={} IslandUnlock={} "
-				 "ListenerRemove={} PendingQueue={} WorldLock={} BatchCheck={} FootIkReserve={}",
+				 "ListenerRemove={} PendingQueue={} WorldLock={} BatchCheck={} FootIkReserve={} NullCollidable={}",
 		std::filesystem::exists(path) ? file : "no ini, defaults"s, hitSort, moppAtLoad, compressedMeshKeys,
-		solverBuffer, islandUnlock, listenerRemove, pendingQueue, worldLock, batchCheck, footIkReserve);
+		solverBuffer, islandUnlock, listenerRemove, pendingQueue, worldLock, batchCheck, footIkReserve, nullCollidable);
 }

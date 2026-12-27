@@ -3,6 +3,7 @@
 //   HitSort            NaN hit distances sent Havok's quicksort out of the array (crash);
 //   MoppAtLoad         broken MOPP bytecode in a .nif (unknown opcode = int3 crash, jump out of bounds, endless loop);
 //   CompressedMeshKeys out-of-range triangle keys of compressed mesh collision (crash / phantom triangle);
+//   NullCollidable     missing object in a collision filter pair (crash);
 //   SolverBuffer       island solver buffers sized from totals that drifted too low (crash in fights, ragdolls);
 //   IslandUnlock       a pointless read of a stale island after solving it (crash);
 //   ListenerRemove     removing a listener that is not attached wrote outside its array (memory corruption);
@@ -22,6 +23,7 @@
 #include "IslandUnlockFix.h"
 #include "ListenerRemoveFix.h"
 #include "MoppLoadFix.h"
+#include "NullCollidableFix.h"
 #include "PendingQueueFix.h"
 #include "Settings.h"
 #include "SolverBufferFix.h"
@@ -55,6 +57,9 @@ static void OnMessage(SKSE::MessagingInterface::Message* a_message)
 	if (a_message->type == SKSE::MessagingInterface::kDataLoaded) {
 		WorldLockFix::OnDataLoaded();
 		FootIkFix::OnDataLoaded();
+		if (Settings::Get().testNullCollidable) {
+			NullCollidableFix::SelfTest();
+		}
 	}
 }
 
@@ -83,6 +88,9 @@ SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 	}
 	if (settings.compressedMeshKeys) {
 		CompressedMeshFix::Install();
+	}
+	if (settings.nullCollidable) {
+		NullCollidableFix::Install();
 	}
 	if (settings.solverBuffer) {
 		SolverBufferFix::Install();
