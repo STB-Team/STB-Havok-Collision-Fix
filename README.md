@@ -19,6 +19,7 @@ Open source (GPL-3.0-or-later). No ESP, nothing written to saves, safe to add or
 | `WorldLock` | The world's "busy" counters (`criticalOperationsLockCount`, `…ForPhantoms`) can be left negative or stuck by an unbalanced lock/unlock elsewhere. | Changes applied in the middle of the physics update, or never — random crashes later. |
 | `BatchCheck` | Batch add/remove of bodies and phantoms (60494, 60495, 60503, 60505 — ragdolls, cells) does not check that an object is not yet in a world / is in this one / is listed once (debug asserts only). | Object freed while in use, broadphase mixed up — crash later at a random place. |
 | `FootIkReserve` | The foot IK raycast list (`BGSFootIkRaycastInterfaceDB`, created for 50 entries) is reallocated when more characters need it, while others still use it. | Crash in foot placement with many characters around. |
+| `NullCollidable` | The pair filter reads both objects' collision data without checking for null pointers. | Access violation when one or both objects are missing. |
 
 How each fix works:
 
@@ -46,6 +47,9 @@ How each fix works:
 - **BatchCheck** — a clean list (the normal case) passes untouched; otherwise the batch runs with only the objects
   that pass the checks. Locked world: the batch is queued as before and checked when the queue runs it.
 - **FootIkReserve** — the list is created with room for 1024 entries (~57 KB).
+- **NullCollidable** — reject only pairs with a null pointer. Other pairs go through the original filter.
+  To check the installed hook at startup, set `TestNullCollidable=1` under `[Diagnostics]` (off by default).
+  The five test pairs are not added to the world or counted as real incidents.
 
 Tested on a 800-mod load order: 12 576 MOPP buffers (vanilla, USSEP, all mods) — no false positives;
 4.6 million real shape keys of 12 419 compressed meshes — all accepted; 12 000 randomly corrupted MOPP buffers —
@@ -95,7 +99,9 @@ Engine analysis and code: STB Team (Skyrim True Believer). The crash classes wer
 closed-source mods: CollisionSentinel by Tesfan (Nexus 181445; `HitSort`, `MoppAtLoad`, `CompressedMeshKeys`) and
 Havok Solver Crash Fix by Zzyxzz (Nexus 194392; the physics fixes from `SolverBuffer` to `FootIkReserve`). This is an
 independent implementation from our own reverse engineering of SkyrimSE.exe 1.5.97, written to have an open,
-auditable fix; no code from either mod is used.
+auditable fix; no code from either mod is used. DottorPeste's Havok Null Collidable Fix
+([Nexus 205018](https://www.nexusmods.com/skyrimspecialedition/mods/205018)) described the null pair crash
+on 1.6.1170; our implementation is based on the 1.5.97 engine.
 
 CommonLibSSE-NG (MIT) is included as a submodule under its own license.
 
